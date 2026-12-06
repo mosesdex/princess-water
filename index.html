@@ -191,6 +191,17 @@ mark{background:color-mix(in srgb,var(--gold) 35%,transparent);color:inherit}
 @keyframes aGrow{to{transform:scaleX(1)}}@keyframes aFill{0%{transform:scaleY(0)}70%,100%{transform:scaleY(1)}}
 .anim:not(.on) *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.a-grow,.a-grow2,.a-fill{transform:none}}
+.fabnav{display:none}
+@media(max-width:900px){.fabnav{display:flex;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;gap:8px}
+.fabnav button{min-height:52px;min-width:52px;padding:0 18px;border-radius:26px;border:0;background:var(--blue);color:#fff;font:700 16px/1 Archivo,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.28);cursor:pointer}
+.fabnav button.up{padding:0;background:var(--ink);color:var(--bg)}}
+dialog.secsheet{border:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));margin:auto 0 0;width:100%;max-width:100%;max-height:80vh;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink)}
+dialog.secsheet::backdrop{background:rgba(0,0,0,.55)}
+dialog.secsheet h3{margin:0 0 10px;font-size:20px}
+dialog.secsheet .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog.secsheet a,dialog.secsheet button{display:flex;align-items:center;min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font:600 15px/1.2 "Source Sans 3",system-ui,sans-serif}
+dialog.secsheet .end{grid-column:1/-1;justify-content:center;background:var(--blue);color:#fff;border-color:var(--blue)}
+dialog.secsheet .x{position:absolute;top:10px;right:10px;min-width:48px;justify-content:center}
 </style>
 </head>
 <body>
@@ -1907,7 +1918,7 @@ let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{
  for(const s of $$('section.s')){const hit=!q||s.textContent.toLowerCase().includes(q);s.classList.toggle('hide',!hit);}
  if(q)for(const d of $$('#mlist details'))d.open=d.textContent.toLowerCase().includes(q);
  $('#qinfo').textContent=q?$$('section.s:not(.hide)').length+' sections match "'+q+'"':'';},180);});
-const links=$$('.secnav a');const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id));const a=links.find(a=>a.classList.contains('on'));if(a)a.scrollIntoView({block:'nearest',inline:'center'});}},{rootMargin:'-40% 0px -55% 0px'});
+const links=$$('.secnav a');const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+en.target.id));const a=links.find(a=>a.classList.contains('on'));if(a){const n=a.closest('.secnav'),ar=a.getBoundingClientRect(),nr=n.getBoundingClientRect();n.scrollLeft+=ar.left-nr.left-(n.clientWidth-ar.width)/2;}}},{rootMargin:'-40% 0px -55% 0px'});
 $$('section.s').forEach(s=>io.observe(s));
 
 $$('#cur button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===CUR));
@@ -1919,6 +1930,18 @@ locInit();pinDraw();capTable();flowDraw();all();
 (function(){const d=document.createElement('dialog');d.className='lb';d.innerHTML='<button type="button" aria-label="Close photo">✕</button><img alt=""><p></p>';document.body.appendChild(d);
 d.querySelector('button').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close();});
 document.addEventListener('click',e=>{const i=e.target.closest('figure.ph img');if(!i)return;const im=d.querySelector('img');im.src=i.src;im.alt=i.alt;d.querySelector('p').textContent=i.alt+' (tap outside or ✕ to close)';d.showModal();});})();
+
+(function(){const nav=document.querySelector('.secnav');if(!nav)return;
+const f=document.createElement('div');f.className='fabnav';f.innerHTML='<button type="button" class="up" aria-label="Back to top">↑</button><button type="button" class="open" aria-haspopup="dialog">☰ Sections</button>';document.body.appendChild(f);
+const d=document.createElement('dialog');d.className='secsheet';d.setAttribute('aria-label','Jump to a section');
+const links=[...nav.querySelectorAll('a')].map(a=>'<a href="'+a.getAttribute('href')+'">'+a.textContent+'</a>').join('');
+d.innerHTML='<h3>Jump to a section</h3><button type="button" class="x" aria-label="Close">✕</button><div class="g">'+links+'<button type="button" class="end">↓ Go to the end of the study</button></div>';document.body.appendChild(d);
+const go=y=>{d.close();const h=document.documentElement,o=h.style.scrollBehavior;h.style.scrollBehavior='auto';window.scrollTo(0,y);h.style.scrollBehavior=o;};
+f.querySelector('.open').onclick=()=>d.showModal();f.querySelector('.up').onclick=()=>go(0);
+d.querySelector('.x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close();});
+d.querySelector('.end').onclick=()=>go(document.documentElement.scrollHeight);
+d.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(!t)return;go(t.getBoundingClientRect().top+scrollY-8);history.replaceState(null,'',a.getAttribute('href'));}));})();
 </script>
+<div style="height:80px" class="fabspace" aria-hidden="true"></div>
 </body>
 </html>
